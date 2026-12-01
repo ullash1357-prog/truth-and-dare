@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeonPulse — Truth or Dare Party Game</title>
+  <!-- Tailwind CSS for responsive layout & utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Outfit & Plus Jakarta Sans for bold party aesthetics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome for crisp party icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    /* ==========================================================================
+       CUSTOM CSS: NEON PARTY GLASSMORPHISM, 3D FLIP CARDS & ANIMATIONS
+       ========================================================================== */
+    :root {
+      --bg-dark: #090616;
+      --neon-cyan: #00f5d4;
+      --neon-pink: #ff2a85;
+      --neon-purple: #9b5de5;
+      --neon-amber: #fee440;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Animated Ambient Background Orbs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #1d1139 0%, #090616 75%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.45;
+      animation: floatOrb 16s infinite alternate ease-in-out;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: #ff2a85;
+      top: -80px;
+      left: -60px;
+    }
+
+    .orb-2 {
+      width: 400px;
+      height: 400px;
+      background: #00f5d4;
+      bottom: -120px;
+      right: -80px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 280px;
+      height: 280px;
+      background: #9b5de5;
+      top: 40%;
+      left: 55%;
+      animation-delay: -10s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, -30px) scale(1.12); }
+      100% { transform: translate(-25px, 25px) scale(0.95); }
+    }
+
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.055);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-card-inner {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* 3D Card Flip System */
+    .perspective-container {
+      perspective: 1400px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 350px;
+      transition: transform 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flip-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Dynamic Card Theme Glows */
+    .theme-truth {
+      background: linear-gradient(155deg, rgba(0, 245, 212, 0.22) 0%, rgba(15, 23, 42, 0.92) 60%, rgba(0, 180, 216, 0.25) 100%);
+      border: 1.5px solid rgba(0, 245, 212, 0.55);
+      box-shadow: 0 0 38px rgba(0, 245, 212, 0.22), inset 0 0 25px rgba(0, 245, 212, 0.1);
+    }
+
+    .theme-dare {
+      background: linear-gradient(155deg, rgba(255, 42, 133, 0.25) 0%, rgba(15, 23, 42, 0.92) 60%, rgba(254, 228, 64, 0.18) 100%);
+      border: 1.5px solid rgba(255, 42, 133, 0.6);
+      box-shadow: 0 0 38px rgba(255, 42, 133, 0.26), inset 0 0 25px rgba(255, 42, 133, 0.12);
+    }
+
+    /* Party Buttons with Tactile Gradient & Shadow */
+    .btn-truth {
+      background: linear-gradient(135deg, #00f5d4 0%, #00bbf9 100%);
+      color: #06131f;
+      box-shadow: 0 8px 24px rgba(0, 245, 212, 0.35);
+      transition: all 0.22s ease;
+    }
+    .btn-truth:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(0, 245, 212, 0.55);
+    }
+    .btn-truth:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-dare {
+      background: linear-gradient(135deg, #ff2a85 0%, #ff7b00 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(255, 42, 133, 0.4);
+      transition: all 0.22s ease;
+    }
+    .btn-dare:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(255, 42, 133, 0.6);
+    }
+    .btn-dare:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Random Player Roulette Pulse */
+    @keyframes roulettePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); color: #fee440; text-shadow: 0 0 18px rgba(254, 228, 64, 0.8); }
+    }
+    .roulette-spinning {
+      animation: roulettePulse 0.18s infinite ease-in-out;
+    }
+
+    /* Custom Scrollbar for Player List & Scoreboard */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Toast Notification Animation */
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translate(-50%, 20px); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -12px); }
+    }
+    .toast-animate {
+      animation: slideUpFade 2.8s forwards cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Confetti Canvas Overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-500 selection:text-white">
+  <!-- Ambient Neon Gradient Orbs -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Floating Custom Toast Banner (Replaces native alerts) -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- Main Application Shell -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8 flex flex-col gap-6">
+    <!-- Top Header Bar -->
+    <header class="glass-panel rounded-3xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pink-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-pink-500/30">
+          <i class="fa-solid fa-fire-flame-curved text-white text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-cyan-300 via-white to-pink-400 bg-clip-text text-transparent">
+            NEON PULSE
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 font-medium">Truth or Dare • Party Edition</p>
+        </div>
+      </div>
+
+      <!-- Quick Action Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="sound-toggle-btn"
+          onclick="toggleSound()"
+          title="Toggle Party Sound Effects"
+          class="p-3 rounded-2xl glass-card-inner hover:bg-white/10 transition text-cyan-300 flex items-center gap-2 text-sm font-semibold"
+        >
+          <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+          <span class="hidden sm:inline">SFX On</span>
+        </button>
+
+        <button
+          onclick="openCustomModal()"
+          class="p-3 px-4 rounded-2xl bg-purple-600/40 hover:bg-purple-600/60 border border-purple-400/40 transition text-white flex items-center gap-2 text-sm font-semibold shadow-md"
+        >
+          <i class="fa-solid fa-plus"></i>
+          <span>Add Custom</span>
+        </button>
+
+        <button
+          onclick="resetGameConfirm()"
+          title="Reset Scores & Deck"
+          class="p-3 rounded-2xl glass-card-inner hover:bg-rose-500/20 hover:border-rose-400/40 transition text-slate-300 hover:text-rose-300 text-sm font-semibold"
+        >
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 12-Column Responsive Grid -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- LEFT / TOP COLUMN: Player Roster & Live Scoreboard (4 cols on desktop) -->
+      <section class="lg:col-span-4 flex flex-col gap-5 order-2 lg:order-1">
+        <!-- Add Player Card -->
+        <div class="glass-panel rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <i class="fa-solid fa-users text-cyan-400"></i>
+              <span>Players (<span id="player-count">0</span>)</span>
+            </h2>
+
+            <!-- Turn Mode Toggle: Sequential vs Random Spin -->
+            <button
+              id="turn-mode-btn"
+              onclick="toggleTurnMode()"
+              class="text-xs font-bold px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-amber-300 flex items-center gap-1.5 transition"
+              title="Switch between Sequential order and Random Spin"
+            >
+              <i id="turn-mode-icon" class="fa-solid fa-shuffle"></i>
+              <span id="turn-mode-label">Random Spin</span>
+            </button>
+          </div>
+
+          <!-- Input Form to Add Player -->
+          <form id="add-player-form" onsubmit="handleAddPlayer(event)" class="flex gap-2 mb-4">
+            <input
+              id="player-name-input"
+              type="text"
+              maxlength="18"
+              placeholder="Enter player name..."
+              class="w-full px-4 py-3 rounded-2xl bg-slate-900/70 border border-white/15 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-400"
+            />
+            <button
+              type="submit"
+              class="px-4 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-bold text-sm hover:opacity-95 active:scale-95 transition shrink-0"
+            >
+              Add
+            </button>
+          </form>
+
+          <!-- Live Player Scoreboard List -->
+          <div id="players-list" class="flex flex-col gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+            <!-- Dynamically populated player rows -->
+          </div>
+        </div>
+
+        <!-- Mini Legend / Rules Card -->
+        <div class="glass-panel rounded-3xl p-5 text-xs text-slate-300 space-y-2">
+          <div class="font-display font-bold text-sm text-white flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-amber-400"></i>
+            <span>Party Scoring</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+            <div class="glass-card-inner rounded-xl p-2">
+              <div class="text-cyan-300 font-bold text-sm">+1 PT</div>
+              <div class="text-[11px] text-slate-400">Truth</div>
+            </div>
+            <div class="glass-card-inner rounded-xl p-2">
+              <div class="text-pink-400 font-bold text-sm">+2 PTS</div>
+              <div class="text-[11px] text-slate-400">Dare</div>
+            </div>
+            <div class="glass-card-inner rounded-xl p-2">
+              <div class="text-amber-300 font-bold text-sm">🐔 +1</div>
+              <div class="text-[11px] text-slate-400">Chicken Skip</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT / MAIN ARENA: Vibe Selector + Interactive 3D Flip Card (8 cols on desktop) -->
+      <section class="lg:col-span-8 flex flex-col gap-5 order-1 lg:order-2">
+        <!-- Vibe / Difficulty Selector Bar -->
+        <div class="glass-panel rounded-3xl p-3 sm:p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span class="text-xs uppercase tracking-wider font-bold text-slate-400 px-2">
+              Select Party Vibe:
+            </span>
+            <div class="grid grid-cols-3 gap-2 flex-1">
+              <button
+                onclick="setCategory('chill')"
+                id="cat-chill"
+                class="vibe-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition border"
+              >
+                <span>🧊</span>
+                <span>Chill / Classic</span>
+              </button>
+              <button
+                onclick="setCategory('party')"
+                id="cat-party"
+                class="vibe-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition border"
+              >
+                <span>🎉</span>
+                <span>Party / Funny</span>
+              </button>
+              <button
+                onclick="setCategory('spicy')"
+                id="cat-spicy"
+                class="vibe-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition border"
+              >
+                <span>🌶️</span>
+                <span>Spicy / Bold</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Player Spotlight Banner -->
+        <div class="glass-panel rounded-3xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="active-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-pink-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg">
+              ?
+            </div>
+            <div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">
+                Current Spotlight
+              </div>
+              <div id="active-player-name" class="text-xl sm:text-2xl font-display font-black text-white">
+                Add players to start!
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="spin-next-btn"
+            onclick="selectNextPlayer(true)"
+            class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-2 transition active:scale-95"
+          >
+            <i class="fa-solid fa-dice"></i>
+            <span>Spin / Next Player</span>
+          </button>
+        </div>
+
+        <!-- 3D Flip Card Stage -->
+        <div class="perspective-container w-full">
+          <div id="flip-card" class="flip-card-inner">
+            <!-- FRONT FACE: Choose Truth or Dare -->
+            <div class="flip-face glass-panel p-6 sm:p-10 text-center items-center">
+              <div class="w-full flex items-center justify-between text-xs font-bold text-slate-400">
+                <span id="deck-counter-badge" class="px-3 py-1 rounded-full bg-white/5 border border-white/10">
+                  Deck Ready
+                </span>
+                <span id="active-vibe-badge" class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">
+                  🎉 Party / Funny
+                </span>
+              </div>
+
+              <div class="my-auto py-6 max-w-md mx-auto space-y-3">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-white/5 border border-white/10 text-3xl mb-1 shadow-inner">
+                  🎭
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-display font-black tracking-tight text-white">
+                  Make Your Choice
+                </h2>
+                <p id="prompt-subtext" class="text-sm sm:text-base text-slate-300">
+                  Will you spill your secrets or take on a wild challenge?
+                </p>
+              </div>
+
+              <!-- Truth / Dare Big Action Buttons -->
+              <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <button
+                  onclick="drawCard('truth')"
+                  class="btn-truth py-4 px-6 rounded-2xl font-display font-black text-lg sm:text-xl tracking-wide flex items-center justify-center gap-3 cursor-pointer"
+                >
+                  <i class="fa-solid fa-comment-dots"></i>
+                  <span>TRUTH</span>
+                </button>
+
+                <button
+                  onclick="drawCard('dare')"
+                  class="btn-dare py-4 px-6 rounded-2xl font-display font-black text-lg sm:text-xl tracking-wide flex items-center justify-center gap-3 cursor-pointer"
+                >
+                  <i class="fa-solid fa-bolt"></i>
+                  <span>DARE</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- BACK FACE: Revealed Question or Dare Challenge -->
+            <div id="card-back-face" class="flip-face flip-face-back theme-truth p-6 sm:p-10 text-center items-center">
+              <div class="w-full flex items-center justify-between">
+                <span id="card-type-pill" class="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest bg-cyan-400 text-slate-950 shadow">
+                  TRUTH
+                </span>
+                <span id="card-player-tag" class="text-xs sm:text-sm font-bold text-slate-200 bg-white/10 px-3 py-1 rounded-full">
+                  Player's Turn
+                </span>
+              </div>
+
+              <!-- Prompt Text Display -->
+              <div class="my-auto py-6 px-2 max-w-xl mx-auto">
+                <p id="prompt-text" class="text-xl sm:text-3xl font-display font-extrabold leading-snug text-white drop-shadow">
+                  Loading prompt...
+                </p>
+              </div>
+
+              <!-- Outcome Resolution Buttons -->
+              <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                <button
+                  onclick="completeTurn(true)"
+                  class="w-full sm:w-auto flex-1 py-3.5 px-6 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-display font-black text-base sm:text-lg shadow-lg shadow-emerald-500/30 transition active:scale-95 flex items-center justify-center gap-2"
+                >
+                  <i class="fa-solid fa-circle-check"></i>
+                  <span>Completed!</span>
+                </button>
+
+                <button
+                  onclick="rerollSameType()"
+                  title="Draw a different prompt of the same type"
+                  class="w-full sm:w-auto py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 font-bold text-sm transition active:scale-95 flex items-center justify-center gap-2"
+                >
+                  <i class="fa-solid fa-arrows-rotate"></i>
+                  <span>Swap</span>
+                </button>
+
+                <button
+                  onclick="completeTurn(false)"
+                  class="w-full sm:w-auto py-3.5 px-5 rounded-2xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/40 text-rose-200 font-bold text-sm sm:text-base transition active:scale-95 flex items-center justify-center gap-2"
+                >
+                  <span>🐔</span>
+                  <span>Chicken Out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: ADD CUSTOM TRUTH OR DARE PROMPT
+       ========================================================================== -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel bg-slate-900/95 rounded-3xl max-w-md w-full p-6 border border-white/20 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-display font-black text-white flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+          <span>Add Custom Prompt</span>
+        </h3>
+        <button onclick="closeCustomModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveCustomPrompt(event)" class="space-y-4">
+        <!-- Type Selector -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Prompt Type</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="customType" value="truth" checked class="peer sr-only" />
+              <div class="py-2.5 text-center rounded-xl border border-white/15 bg-white/5 peer-checked:bg-cyan-400 peer-checked:text-slate-950 peer-checked:border-cyan-300 font-bold text-sm transition">
+                Truth
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="customType" value="dare" class="peer sr-only" />
+              <div class="py-2.5 text-center rounded-xl border border-white/15 bg-white/5 peer-checked:bg-pink-500 peer-checked:text-white peer-checked:border-pink-400 font-bold text-sm transition">
+                Dare
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Category Selector -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Vibe Category</label>
+          <select id="custom-category" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400">
+            <option value="chill">🧊 Chill / Classic</option>
+            <option value="party" selected>🎉 Party / Funny</option>
+            <option value="spicy">🌶️ Spicy / Bold</option>
+          </select>
+        </div>
+
+        <!-- Textarea -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Your Question or Challenge</label>
+          <textarea
+            id="custom-prompt-text"
+            rows="3"
+            required
+            placeholder="e.g., Let the group send one emoji from your phone to your last contact..."
+            class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-purple-400"
+          ></textarea>
+        </div>
+
+        <div class="flex gap-3 pt-1">
+          <button type="button" onclick="closeCustomModal()" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 font-bold text-sm text-slate-300">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-95 font-bold text-sm text-white shadow-lg">
+            Add to Deck
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: RESET CONFIRMATION (Replaces native confirm)
+       ========================================================================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel bg-slate-900/95 rounded-3xl max-w-sm w-full p-6 border border-white/20 shadow-2xl text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-rotate-right"></i>
+      </div>
+      <h3 class="text-xl font-display font-black text-white">Reset Game Progress?</h3>
+      <p class="text-sm text-slate-300">
+        This will reset all player scores to zero and reshuffle all Truths and Dares back into the deck.
+      </p>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 font-bold text-sm text-slate-300">
+          Keep Playing
+        </button>
+        <button onclick="executeResetGame()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 font-bold text-sm text-white">
+          Reset All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT: GAME ENGINE, DECK SHUFFLER, WEB AUDIO SFX & CONFETTI
+       ========================================================================== -->
+  <script>
+    /**
+     * CURATED TRUTH OR DARE QUESTION & CHALLENGE BANK
+     * Organized across 3 distinct vibes: 'chill', 'party', and 'spicy'.
+     */
+    const DEFAULT_PROMPTS = {
+      chill: {
+        truth: [
+          "What is the most useless talent you secretly have?",
+          "What was your very first celebrity crush?",
+          "What is the weirdest food combination you genuinely enjoy?",
+          "Have you ever pretended to understand a movie or book just to sound smart?",
+          "What is the longest you've ever gone without showering on a weekend?",
+          "What song do you belt out in the shower when nobody is listening?",
+          "What is the funniest rumor you've ever heard about yourself?",
+          "If you could instantly master one instrument or skill, what would it be?",
+          "What is your most irrational childhood fear that still lingers a little?",
+          "Have you ever re-gifted a present? Who gave it to you?",
+          "What is the last thing you searched for on your phone?",
+          "If you had to eat only one meal for the rest of your life, what would it be?",
+          "What is the most embarrassing nickname you've ever had?",
+          "Have you ever waved back at someone who wasn't actually waving at you?",
+          "What is your ultimate comfort TV show you've rewatched way too many times?"
+        ],
+        dare: [
+          "Speak in a dramatic movie-trailer voice until your next turn.",
+          "Let the person to your left style your hair however they want for the next 3 rounds.",
+          "Do your best impression of another player in the room until someone guesses who it is.",
+          "Show the group the 5th photo in your camera roll with zero context.",
+          "Hold a plank position for 30 seconds while reciting the alphabet backwards.",
+          "Balance a spoon or small object on your nose for 15 seconds.",
+          "Talk without closing your mouth (or showing teeth) until your next turn.",
+          "Let the group choose a new temporary contact name for one person in your phone.",
+          "Do 15 jumping jacks while singing 'Happy Birthday' at full volume.",
+          "Attempt to lick your own elbow for 10 full seconds with complete seriousness.",
+          "Act like a robotic butler and serve someone a glass of water.",
+          "Keep a completely straight face while everyone tries to make you laugh for 30 seconds.",
+          "Spell your full name in the air using only your elbows.",
+          "Give a 20-second Oscar acceptance speech thanking everyday objects in this room."
+        ]
+      },
+      party: {
+        truth: [
+          "Who in this room would survive the longest in a zombie apocalypse—and who goes first?",
+          "What is the pettiest reason you ever stopped talking to someone?",
+          "Have you ever blamed a weird smell or noise on a pet or someone else?",
+          "What is the worst text you've ever sent to the completely wrong person?",
+          "If everyone in this room was arrested, what would each person be in for?",
+          "What is the biggest lie you told your parents that they still believe today?",
+          "Which app on your phone would be the most embarrassing if someone opened it right now?",
+          "Have you ever faked being sick to get out of plans with friends?",
+          "What is the most impulsive purchase you've ever made?",
+          "Who here has the best fashion sense, and who needs a wardrobe intervention?",
+          "Have you ever stalked someone's social media so deep you accidentally liked a 4-year-old post?",
+          "What is the most chaotic thing you've ever done at a party or gathering?",
+          "If you had to swap lives with one person in this room for a week, who would you pick?",
+          "What is a secret opinion you hold that would start an instant debate right now?"
+        ],
+        dare: [
+          "Let the person across from you send a single emoji to the 3rd person in your recent chats.",
+          "Do an interpretive dance representing how your week has gone so far.",
+          "Post a selfie making the weirdest face possible to your story (or let the group take it).",
+          "Rap your order for a fictional drive-thru restaurant using a beat someone taps on the table.",
+          "Swap an item of clothing or accessory with the player on your right for 2 rounds.",
+          "Call a friend or family member and try to keep them on the line for 30 seconds using only questions.",
+          "Read the last 5 text messages you sent out loud in a dramatic soap-opera accent.",
+          "Let the group compose a 5-word tweet or status update for you to post.",
+          "Do a runway catwalk across the room and strike three dramatic magazine poses.",
+          "Attempt to breakdance or do the worm for 10 seconds.",
+          "Speak in rhymes only until your next turn—every sentence must rhyme!",
+          "Hold an ice cube in your hand until it completely melts (or for 45 seconds).",
+          "Let someone draw a tiny mustache or doodle on your hand with a pen."
+        ]
+      },
+      spicy: {
+        truth: [
+          "Who in this room was your very first impression completely wrong about—and what did you think?",
+          "What is your biggest 'ick' that instantly ruins a crush for you?",
+          "Have you ever slid into someone's DMs? How did it go?",
+          "What is the boldest thing you've ever done to get someone's attention?",
+          "Who in this room do you think is the biggest flirt?",
+          "Have you ever had a secret crush on someone in this friend group?",
+          "What is the most spontaneous or wild adventure you've ever gone on?",
+          "What is your most controversial dating or relationship rule?",
+          "Have you ever ghosted someone—or been ghosted—and what's the real story?",
+          "Rank everyone in this room from 'most angelic' to 'most chaotic'.",
+          "What is one thing you'd never admit to on a first date?",
+          "Have you ever lied during a game of Truth or Dare before? Which question was it?"
+        ],
+        dare: [
+          "Give a genuine, slightly flirty compliment to the person on your left while maintaining eye contact.",
+          "Let the player to your right scroll through your Instagram/TikTok 'For You' or Explore page for 15 seconds.",
+          "Serenade the person across from you with 15 seconds of a love song.",
+          "Show the group the last person you searched for on Instagram or Snapchat.",
+          "Text your crush or an old flame 'Hey, random thought...' and show the group when they reply.",
+          "Do 10 push-ups while someone sits lightly on your back or cheers you on like a drill sergeant.",
+          "Let the group pick a contact in your phone for you to send a voice note saying 'I have a confession...'",
+          "Stare into the eyes of the person next to you for 20 seconds without blinking or laughing.",
+          "Reveal your phone's screen time report for the past week to the entire room.",
+          "Whisper a secret about yourself to the person on your left—they get to decide if it stays secret."
+        ]
+      }
+    };
+
+    /**
+     * APPLICATION STATE
+     */
+    const state = {
+      players: [
+        { id: 1, name: "Alex", truths: 0, dares: 0, skips: 0, color: "from-cyan-400 to-blue-500" },
+        { id: 2, name: "Maya", truths: 0, dares: 0, skips: 0, color: "from-pink-500 to-rose-500" },
+        { id: 3, name: "Jordan", truths: 0, dares: 0, skips: 0, color: "from-amber-400 to-orange-500" }
+      ],
+      currentPlayerIndex: 0,
+      turnMode: "random", // 'random' | 'sequential'
+      category: "party",  // 'chill' | 'party' | 'spicy'
+      currentCardType: null, // 'truth' | 'dare'
+      currentPromptText: "",
+      isFlipped: false,
+      isSpinning: false,
+      soundEnabled: true,
+      // Tracks used prompt strings per category+type to prevent repeats until exhausted
+      usedPrompts: {
+        "chill-truth": [],
+        "chill-dare": [],
+        "party-truth": [],
+        "party-dare": [],
+        "spicy-truth": [],
+        "spicy-dare": []
+      },
+      // Deep clone of prompts so custom prompts can be added dynamically
+      promptBank: JSON.parse(JSON.stringify(DEFAULT_PROMPTS))
+    };
+
+    const AVATAR_GRADIENTS = [
+      "from-cyan-400 to-blue-500",
+      "from-pink-500 to-rose-500",
+      "from-amber-400 to-orange-500",
+      "from-purple-500 to-indigo-500",
+      "from-emerald-400 to-teal-500",
+      "from-fuchsia-500 to-purple-600"
+    ];
+
+    /**
+     * WEB AUDIO API SYNTHESIZER (Zero external audio URLs needed)
+     */
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, type = "sine", duration = 0.15, gainVal = 0.12, delay = 0) {
+        if (!state.soundEnabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {
+          // Ignore audio errors on restricted devices
+        }
+      },
+      playFlip() {
+        this.playTone(320, "triangle", 0.12, 0.12, 0);
+        this.playTone(540, "sine", 0.18, 0.14, 0.06);
+      },
+      playTick() {
+        this.playTone(680, "sine", 0.05, 0.07, 0);
+      },
+      playSuccess() {
+        this.playTone(523.25, "triangle", 0.16, 0.14, 0);
+        this.playTone(659.25, "triangle", 0.16, 0.14, 0.09);
+        this.playTone(783.99, "triangle", 0.28, 0.16, 0.18);
+      },
+      playChicken() {
+        this.playTone(340, "sawtooth", 0.16, 0.09, 0);
+        this.playTone(240, "sawtooth", 0.25, 0.09, 0.12);
+      }
+    };
+
+    /**
+     * INITIALIZATION
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      setCategory("party", false);
+      renderPlayers();
+      updateSpotlight();
+      updateDeckBadge();
+      resizeConfettiCanvas();
+      window.addEventListener("resize", resizeConfettiCanvas);
+    });
+
+    /**
+     * TOAST MESSAGE HELPER (Replaces browser alert())
+     */
+    function showToast(message, icon = "✨") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className =
+        "toast-animate px-5 py-3 rounded-2xl bg-slate-900/95 border border-white/20 text-white text-sm font-semibold shadow-2xl flex items-center gap-2.5 whitespace-nowrap";
+      toast.innerHTML = `<span>${icon}</span><span>${escapeHTML(message)}</span>`;
+      container.innerHTML = "";
+      container.appendChild(toast);
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /**
+     * SOUND & TURN MODE TOGGLES
+     */
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const icon = document.getElementById("sound-icon");
+      const btn = document.getElementById("sound-toggle-btn");
+      if (state.soundEnabled) {
+        icon.className = "fa-solid fa-volume-high";
+        btn.querySelector("span").textContent = "SFX On";
+        btn.classList.replace("text-slate-400", "text-cyan-300");
+        AudioEngine.playTick();
+      } else {
+        icon.className = "fa-solid fa-volume-xmark";
+        btn.querySelector("span").textContent = "Muted";
+        btn.classList.replace("text-cyan-300", "text-slate-400");
+      }
+    }
+
+    function toggleTurnMode() {
+      state.turnMode = state.turnMode === "random" ? "sequential" : "random";
+      const label = document.getElementById("turn-mode-label");
+      const icon = document.getElementById("turn-mode-icon");
+      if (state.turnMode === "random") {
+        label.textContent = "Random Spin";
+        icon.className = "fa-solid fa-shuffle";
+        showToast("Turn mode: Random Roulette Spin", "🎲");
+      } else {
+        label.textContent = "In Order";
+        icon.className = "fa-solid fa-arrow-down-1-9";
+        showToast("Turn mode: Sequential Roster Order", "📋");
+      }
+      AudioEngine.playTick();
+    }
+
+    /**
+     * VIBE / CATEGORY SELECTION
+     */
+    function setCategory(cat, playSound = true) {
+      state.category = cat;
+      const categories = ["chill", "party", "spicy"];
+      const styles = {
+        chill: "bg-cyan-400/25 border-cyan-400 text-cyan-200 shadow-lg shadow-cyan-500/20",
+        party: "bg-purple-500/30 border-purple-400 text-purple-100 shadow-lg shadow-purple-500/25",
+        spicy: "bg-rose-500/30 border-rose-400 text-rose-100 shadow-lg shadow-rose-500/25"
+      };
+      const labels = {
+        chill: "🧊 Chill / Classic",
+        party: "🎉 Party / Funny",
+        spicy: "🌶️ Spicy / Bold"
+      };
+
+      categories.forEach((c) => {
+        const el = document.getElementById(`cat-${c}`);
+        el.className = `vibe-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition border ${
+          c === cat
+            ? styles[c]
+            : "bg-white/5 border-white/10 text-slate-400 hover:bg-white/10 hover:text-white"
+        }`;
+      });
+
+      document.getElementById("active-vibe-badge").textContent = labels[cat];
+      updateDeckBadge();
+      if (playSound) AudioEngine.playTick();
+    }
+
+    function updateDeckBadge() {
+      const cat = state.category;
+      const totalTruths = state.promptBank[cat].truth.length;
+      const totalDares = state.promptBank[cat].dare.length;
+      const remTruths = totalTruths - state.usedPrompts[`${cat}-truth`].length;
+      const remDares = totalDares - state.usedPrompts[`${cat}-dare`].length;
+      document.getElementById("deck-counter-badge").textContent =
+        `${remTruths} Truths • ${remDares} Dares left`;
+    }
+
+    /**
+     * PLAYER MANAGEMENT & SCOREBOARD RENDERING
+     */
+    function handleAddPlayer(e) {
+      e.preventDefault();
+      const input = document.getElementById("player-name-input");
+      const rawName = input.value.trim();
+      if (!rawName) return;
+
+      if (state.players.some((p) => p.name.toLowerCase() === rawName.toLowerCase())) {
+        showToast("That player is already in the game!", "⚠️");
+        return;
+      }
+
+      const color = AVATAR_GRADIENTS[state.players.length % AVATAR_GRADIENTS.length];
+      state.players.push({
+        id: Date.now(),
+        name: rawName,
+        truths: 0,
+        dares: 0,
+        skips: 0,
+        color
+      });
+
+      input.value = "";
+      if (state.players.length === 1) {
+        state.currentPlayerIndex = 0;
+      }
+
+      AudioEngine.playTick();
+      renderPlayers();
+      updateSpotlight();
+      showToast(`${rawName} joined the party!`, "🎉");
+    }
+
+    function removePlayer(id) {
+      if (state.players.length <= 1) {
+        showToast("Keep at least 1 player in the game!", "🛑");
+        return;
+      }
+      const idx = state.players.findIndex((p) => p.id === id);
+      if (idx === -1) return;
+
+      const removedName = state.players[idx].name;
+      state.players.splice(idx, 1);
+
+      if (state.currentPlayerIndex >= state.players.length) {
+        state.currentPlayerIndex = 0;
+      }
+
+      renderPlayers();
+      updateSpotlight();
+      showToast(`Removed ${removedName}`, "👋");
+    }
+
+    function renderPlayers() {
+      const listEl = document.getElementById("players-list");
+      document.getElementById("player-count").textContent = state.players.length;
+
+      if (state.players.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-sm text-slate-400">No players yet. Add your crew above!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.players
+        .map((player, index) => {
+          const isCurrent = index === state.currentPlayerIndex;
+          const totalScore = player.truths * 1 + player.dares * 2;
+          return `
+            <div
+              onclick="selectSpecificPlayer(${index})"
+              class="group cursor-pointer rounded-2xl p-3 flex items-center justify-between gap-2 transition border ${
+                isCurrent
+                  ? "bg-gradient-to-r from-cyan-500/20 via-purple-500/20 to-pink-500/20 border-cyan-400/60 shadow-md"
+                  : "glass-card-inner hover:bg-white/10 border-white/10"
+              }"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${player.color} flex items-center justify-center text-slate-950 font-black text-sm shrink-0">
+                  ${escapeHTML(player.name.charAt(0).toUpperCase())}
+                </div>
+                <div class="truncate">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-sm text-white truncate">${escapeHTML(player.name)}</span>
+                    ${
+                      isCurrent
+                        ? `<span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950">Turn</span>`
+                        : ""
+                    }
+                  </div>
+                  <div class="flex items-center gap-2 text-[11px] text-slate-300 mt-0.5">
+                    <span title="Truths Completed" class="text-cyan-300 font-semibold">T: ${player.truths}</span>
+                    <span>•</span>
+                    <span title="Dares Completed" class="text-pink-400 font-semibold">D: ${player.dares}</span>
+                    <span>•</span>
+                    <span title="Chicken Skips" class="text-amber-300">🐔 ${player.skips}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2.5 py-1 rounded-lg bg-black/30 text-xs font-display font-extrabold text-amber-300">
+                  ${totalScore} pts
+                </span>
+                <button
+                  onclick="event.stopPropagation(); removePlayer(${player.id})"
+                  title="Remove player"
+                  class="w-7 h-7 rounded-lg hover:bg-rose-500/30 text-slate-400 hover:text-rose-300 flex items-center justify-center transition"
+                >
+                  <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function selectSpecificPlayer(index) {
+      if (state.isSpinning) return;
+      state.currentPlayerIndex = index;
+      resetCardToFront();
+      renderPlayers();
+      updateSpotlight();
+      AudioEngine.playTick();
+    }
+
+    function updateSpotlight() {
+      const nameEl = document.getElementById("active-player-name");
+      const avatarEl = document.getElementById("active-avatar");
+      const subtextEl = document.getElementById("prompt-subtext");
+
+      if (state.players.length === 0) {
+        nameEl.textContent = "Add players to start!";
+        avatarEl.textContent = "?";
+        subtextEl.textContent = "Enter player names on the left to kick off the game.";
+        return;
+      }
+
+      const current = state.players[state.currentPlayerIndex];
+      nameEl.textContent = current.name;
+      avatarEl.textContent = current.name.charAt(0).toUpperCase();
+      avatarEl.className = `w-12 h-12 rounded-2xl bg-gradient-to-br ${current.color} flex items-center justify-center text-slate-950 font-black text-xl shadow-lg`;
+      subtextEl.textContent = `${current.name}, will you spill a secret or conquer a dare?`;
+    }
+
+    /**
+     * NEXT PLAYER SELECTION (With Animated Roulette Spin)
+     */
+    function selectNextPlayer(animateSpin = true) {
+      if (state.players.length === 0) {
+        showToast("Add at least one player first!", "👥");
+        return;
+      }
+      if (state.isSpinning) return;
+
+      resetCardToFront();
+
+      if (state.players.length === 1) {
+        updateSpotlight();
+        return;
+      }
+
+      // Sequential Mode
+      if (state.turnMode === "sequential") {
+        state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+        renderPlayers();
+        updateSpotlight();
+        AudioEngine.playTick();
+        return;
+      }
+
+      // Random Spin Mode with Roulette Animation
+      if (!animateSpin) {
+        state.currentPlayerIndex = Math.floor(Math.random() * state.players.length);
+        renderPlayers();
+        updateSpotlight();
+        return;
+      }
+
+      state.isSpinning = true;
+      const nameEl = document.getElementById("active-player-name");
+      nameEl.classList.add("roulette-spinning");
+
+      let ticks = 0;
+      const totalTicks = 14;
+      let targetIndex = Math.floor(Math.random() * state.players.length);
+      // Avoid picking the exact same player twice in a row when possible
+      if (targetIndex === state.currentPlayerIndex && state.players.length > 1) {
+        targetIndex = (targetIndex + 1) % state.players.length;
+      }
+
+      const interval = setInterval(() => {
+        ticks++;
+        state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+        updateSpotlight();
+        AudioEngine.playTick();
+
+        if (ticks >= totalTicks) {
+          clearInterval(interval);
+          state.currentPlayerIndex = targetIndex;
+          state.isSpinning = false;
+          nameEl.classList.remove("roulette-spinning");
+          renderPlayers();
+          updateSpotlight();
+          AudioEngine.playFlip();
+        }
+      }, 75);
+    }
+
+    /**
+     * CARD DRAW & 3D FLIP LOGIC
+     */
+    function drawCard(type) {
+      if (state.players.length === 0) {
+        showToast("Add players to start playing!", "👥");
+        document.getElementById("player-name-input").focus();
+        return;
+      }
+      if (state.isSpinning) return;
+
+      state.currentCardType = type;
+      const prompt = getUniquePrompt(state.category, type);
+      state.currentPromptText = prompt;
+
+      const currentPlayer = state.players[state.currentPlayerIndex];
+      const backFace = document.getElementById("card-back-face");
+      const typePill = document.getElementById("card-type-pill");
+      const playerTag = document.getElementById("card-player-tag");
+      const promptTextEl = document.getElementById("prompt-text");
+
+      // Style Back Face according to Truth vs Dare
+      if (type === "truth") {
+        backFace.className = "flip-face flip-face-back theme-truth p-6 sm:p-10 text-center items-center";
+        typePill.className = "px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest bg-cyan-400 text-slate-950 shadow";
+        typePill.textContent = "TRUTH";
+      } else {
+        backFace.className = "flip-face flip-face-back theme-dare p-6 sm:p-10 text-center items-center";
+        typePill.className = "px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest bg-gradient-to-r from-pink-500 to-orange-500 text-white shadow";
+        typePill.textContent = "DARE";
+      }
+
+      playerTag.textContent = `${currentPlayer.name}'s Challenge`;
+      promptTextEl.textContent = prompt;
+
+      // Trigger 3D Flip
+      document.getElementById("flip-card").classList.add("is-flipped");
+      state.isFlipped = true;
+      updateDeckBadge();
+      AudioEngine.playFlip();
+    }
+
+    function getUniquePrompt(category, type) {
+      const deckKey = `${category}-${type}`;
+      const fullList = state.promptBank[category][type];
+      let usedList = state.usedPrompts[deckKey];
+
+      // Filter out already used prompts
+      let available = fullList.filter((item) => !usedList.includes(item));
+
+      // If deck exhausted, reshuffle automatically!
+      if (available.length === 0) {
+        state.usedPrompts[deckKey] = [];
+        available = [...fullList];
+        showToast(`Reshuffled all ${category.toUpperCase()} ${type}s!`, "♻️");
+      }
+
+      const chosen = available[Math.floor(Math.random() * available.length)];
+      state.usedPrompts[deckKey].push(chosen);
+      return chosen;
+    }
+
+    function rerollSameType() {
+      if (!state.currentCardType) return;
+      const newPrompt = getUniquePrompt(state.category, state.currentCardType);
+      state.currentPromptText = newPrompt;
+      document.getElementById("prompt-text").textContent = newPrompt;
+      updateDeckBadge();
+      AudioEngine.playFlip();
+    }
+
+    function resetCardToFront() {
+      document.getElementById("flip-card").classList.remove("is-flipped");
+      state.isFlipped = false;
+      state.currentCardType = null;
+    }
+
+    /**
+     * COMPLETE TURN OR CHICKEN OUT
+     */
+    function completeTurn(completed) {
+      if (state.players.length === 0) return;
+      const player = state.players[state.currentPlayerIndex];
+
+      if (completed) {
+        if (state.currentCardType === "truth") {
+          player.truths += 1;
+          showToast(`${player.name} earned +1 pt for Truth!`, "💎");
+        } else {
+          player.dares += 1;
+          showToast(`${player.name} crushed the Dare (+2 pts)!`, "🔥");
+        }
+        AudioEngine.playSuccess();
+        launchConfetti();
+      } else {
+        player.skips += 1;
+        AudioEngine.playChicken();
+        showToast(`${player.name} chickened out! 🐔`, "🐔");
+      }
+
+      renderPlayers();
+      resetCardToFront();
+
+      // Automatically advance to next player after brief flip-back beat
+      setTimeout(() => {
+        selectNextPlayer(true);
+      }, 380);
+    }
+
+    /**
+     * CUSTOM PROMPTS MODAL HANDLERS
+     */
+    function openCustomModal() {
+      const modal = document.getElementById("custom-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("custom-category").value = state.category;
+      document.getElementById("custom-prompt-text").focus();
+    }
+
+    function closeCustomModal() {
+      const modal = document.getElementById("custom-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveCustomPrompt(e) {
+      e.preventDefault();
+      const type = document.querySelector('input[name="customType"]:checked').value;
+      const category = document.getElementById("custom-category").value;
+      const text = document.getElementById("custom-prompt-text").value.trim();
+
+      if (!text) return;
+
+      state.promptBank[category][type].push(text);
+      document.getElementById("custom-prompt-text").value = "";
+      closeCustomModal();
+      setCategory(category, false);
+      updateDeckBadge();
+      AudioEngine.playSuccess();
+      showToast(`Added custom ${type.toUpperCase()} to ${category}!`, "✨");
+    }
+
+    /**
+     * RESET GAME MODAL HANDLERS
+     */
+    function resetGameConfirm() {
+      const modal = document.getElementById("reset-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById("reset-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function executeResetGame() {
+      state.players.forEach((p) => {
+        p.truths = 0;
+        p.dares = 0;
+        p.skips = 0;
+      });
+      Object.keys(state.usedPrompts).forEach((k) => {
+        state.usedPrompts[k] = [];
+      });
+      state.currentPlayerIndex = 0;
+      resetCardToFront();
+      renderPlayers();
+      updateSpotlight();
+      updateDeckBadge();
+      closeResetModal();
+      AudioEngine.playTick();
+      showToast("Scores & deck freshly reset!", "🔄");
+    }
+
+    /**
+     * CELEBRATORY CONFETTI PARTICLE ENGINE
+     */
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti() {
+      const colors = ["#00f5d4", "#ff2a85", "#fee440", "#9b5de5", "#00bbf9", "#ffffff"];
+      for (let i = 0; i < 75; i++) {
+        confettiParticles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 240,
+          y: window.innerHeight * 0.55,
+          vx: (Math.random() - 0.5) * 14,
+          vy: Math.random() * -14 - 4,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          alpha: 1
+        });
+      }
+      if (!confettiAnimId) {
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.42; // gravity
+        p.vx *= 0.98;
+        p.rotation += p.vRot;
+        p.alpha -= 0.014;
+
+        confettiCtx.save();
+        confettiCtx.globalAlpha = Math.max(0, p.alpha);
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        confettiCtx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter((p) => p.alpha > 0 && p.y < confettiCanvas.height + 30);
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+  </script>
+</body>
+</html>
